@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新竹市消防局 新聞監測（免費版）</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg2: #f5f5f4; --bg3: #ebebea;
+  --text: #1a1a1a; --text2: #6b6b68; --text3: #9a9a97;
+  --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+  --danger-bg: #fcebeb; --danger: #a32d2d;
+  --warn-bg: #faeeda; --warn: #854f0b;
+  --info-bg: #e6f1fb; --info: #185fa5;
+  --success-bg: #eaf3de; --success: #3b6d11;
+  --radius: 8px; --radius-lg: 12px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+.page { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+.free-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--success-bg); color: var(--success); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; margin-bottom: 1rem; }
+
+.card { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border); padding: 1.25rem; margin-bottom: 1rem; }
+
+.header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #e24b4a; animation: pulse 1.5s infinite; flex-shrink: 0; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.header-title { font-size: 17px; font-weight: 500; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.tab { padding: 7px 18px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text2); transition: all 0.15s; }
+.tab.active { background: #e24b4a; color: #fff; border-color: transparent; font-weight: 500; }
+.tab:hover:not(.active) { background: var(--bg2); }
+
+.time-row { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.time-btn { padding: 5px 14px; border: 0.5px solid var(--border2); border-radius: 999px; font-size: 12px; cursor: pointer; background: var(--bg); color: var(--text2); transition: all 0.15s; }
+.time-btn.active { background: var(--info); color: #e6f1fb; border-color: transparent; }
+.time-btn:hover:not(.active) { background: var(--bg2); }
+
+.cat-block { border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 10px 12px; margin-bottom: 10px; }
+.cat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cat-name { font-size: 12px; font-weight: 500; }
+.cat-desc { font-size: 11px; color: var(--text3); margin-left: auto; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { padding: 4px 10px; border: 0.5px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--text2); background: var(--bg2); cursor: pointer; transition: all 0.15s; user-select: none; }
+.chip.on { border-color: transparent; font-weight: 500; }
+.chip.c1.on { background: var(--danger-bg); color: var(--danger); }
+.chip.c2.on { background: var(--warn-bg); color: var(--warn); }
+.chip.c3.on { background: var(--info-bg); color: var(--info); }
+
+.inp-row { display: flex; gap: 8px; margin-top: 0.75rem; }
+.inp { flex: 1; padding: 9px 13px; border: 0.5px solid var(--border2); border-radius: var(--radius-lg); font-size: 13px; background: var(--bg); color: var(--text); }
+.inp:focus { outline: none; border-color: var(--info); }
+.btn-main { padding: 9px 22px; background: var(--info); color: #e6f1fb; border: none; border-radius: var(--radius-lg); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn-main:hover { background: #0c447c; }
+.btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.divider { border: none; border-top: 0.5px solid var(--border); margin: 1rem 0; }
+
+.err { background: var(--danger-bg); color: var(--danger); padding: 10px 13px; border-radius: var(--radius); font-size: 13px; margin-bottom: 10px; }
+.loading { text-align: center; padding: 2rem; color: var(--text2); font-size: 14px; display: none; }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--info); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 2rem; color: var(--text3); font-size: 13px; }
+
+.status-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 8px; }
+.count-label { font-size: 12px; color: var(--text2); }
+.btn-sm { padding: 6px 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 12px; cursor: pointer; background: var(--bg); color: var(--text); }
+.btn-sm:hover { background: var(--bg2); }
+
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.filter-btn { padding: 4px 10px; border: 0.5px solid var(--border); border-radius: 999px; font-size: 11px; cursor: pointer; background: var(--bg); color: var(--text2); transition: all 0.15s; }
+.filter-btn.active { background: var(--bg2); color: var(--text); border-color: var(--border2); font-weight: 500; }
+
+.news-card { border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 8px; background: var(--bg); }
+.news-card.related { border-left: 3px solid #e24b4a; }
+.news-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--info); color: #e6f1fb; font-size: 11px; font-weight: 500; margin-right: 8px; flex-shrink: 0; }
+.news-title-row { display: flex; align-items: flex-start; gap: 4px; margin-bottom: 6px; }
+.news-title { font-size: 14px; font-weight: 500; line-height: 1.5; flex: 1; }
+.news-title a { color: var(--text); text-decoration: none; }
+.news-title a:hover { color: var(--info); }
+.news-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; margin-bottom: 5px; align-items: center; }
+.tag { padding: 2px 7px; border-radius: 999px; font-size: 11px; }
+.tag-src { background: var(--bg2); color: var(--text2); }
+.tag-cat1 { background: var(--danger-bg); color: var(--danger); }
+.tag-cat2 { background: var(--warn-bg); color: var(--warn); }
+.tag-cat3 { background: var(--info-bg); color: var(--info); }
+.tag-official { background: var(--warn-bg); color: var(--warn); font-weight: 500; }
+.tag-time { color: var(--text3); }
+.news-snippet { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+.fmt-section { margin-top: 1rem; }
+.fmt-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+.fmt-box { background: var(--bg2); border-radius: var(--radius); padding: 1rem; font-size: 13px; color: var(--text); white-space: pre-wrap; line-height: 1.9; max-height: 450px; overflow-y: auto; font-family: monospace; border: 0.5px solid var(--border); }
+.copy-row { display: flex; justify-content: flex-end; margin-top: 6px; gap: 6px; }
+
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 500; align-items: center; justify-content: center; padding: 1rem; }
+.modal-bg.open { display: flex; }
+.modal-box { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border2); padding: 1.5rem; width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; }
+.modal-title { font-size: 15px; font-weight: 500; margin-bottom: 0.25rem; }
+.modal-sub { font-size: 12px; color: var(--text3); margin-bottom: 1rem; }
+.event-wrap { background: var(--bg2); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 1rem; }
+.event-label { font-size: 11px; color: var(--text2); margin-bottom: 5px; }
+.event-inp { width: 100%; padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 13px; background: var(--bg); color: var(--text); }
+.event-inp:focus { outline: none; border-color: var(--info); }
+.sentiment-row { display: flex; gap: 6px; margin-top: 6px; }
+.sent-btn { flex: 1; padding: 6px 4px; border: 0.5px solid var(--border); border-radius: var(--radius); font-size: 12px; cursor: pointer; background: var(--bg); color: var(--text2); text-align: center; transition: all 0.15s; }
+.sent-btn.active.pos { background: var(--success-bg); color: var(--success); border-color: transparent; font-weight: 500; }
+.sent-btn.active.neu { background: var(--bg2); color: var(--text); border-color: var(--border2); font-weight: 500; }
+.sent-btn.active.neg { background: var(--danger-bg); color: var(--danger); border-color: transparent; font-weight: 500; }
+.layout-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+.modal-opt { padding: 10px 13px; border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 7px; cursor: pointer; transition: all 0.15s; }
+.modal-opt:hover { background: var(--bg2); }
+.modal-opt.sel { border-color: var(--info); background: var(--info-bg); }
+.modal-opt-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.modal-opt.sel .modal-opt-title { color: var(--info); }
+.modal-opt-preview { font-size: 11px; color: var(--text3); font-family: monospace; line-height: 1.5; }
+.modal-opt.sel .modal-opt-preview { color: var(--info); opacity: 0.75; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; }
+
+.notice { font-size: 12px; color: var(--warn); background: var(--warn-bg); padding: 8px 12px; border-radius: var(--radius); margin-bottom: 1rem; }
+.info-note { font-size: 11px; color: var(--text3); margin-top: 8px; }
+
+@media (max-width: 480px) {
+  .page { padding: 1rem 0.75rem 2rem; }
+  .card { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="free-badge">✓ 免費版・不需要 API Key</div>
+
+  <div class="card">
+    <div class="header">
+      <div class="live-dot"></div>
+      <span class="header-title">新竹市消防局 新聞即時監測</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('general',this)">一般搜尋</button>
+      <button class="tab" onclick="switchTab('official',this)">消防局新聞稿</button>
+    </div>
+
+    <!-- 一般搜尋 -->
+    <div id="pane-general">
+      <div class="time-row">
+        <button class="time-btn active" onclick="setTime(this,1)">1 小時內</button>
+        <button class="time-btn" onclick="setTime(this,3)">3 小時內</button>
+        <button class="time-btn" onclick="setTime(this,6)">6 小時內</button>
+        <button class="time-btn" onclick="setTime(this,24)">24 小時內</button>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-header">
+          <div class="cat-dot" style="background:#e24b4a"></div>
+          <span class="cat-name">新竹市消防局</span>
+          <span class="cat-desc">消防局直接相關</span>
+        </div>
+        <div class="chips-row">
+          <span class="chip c1 on" data-kw="新竹市消防局" data-cat="1" onclick="toggleChip(this)">新竹市消防局</span>
+          <span class="chip c1 on" data-kw="新竹市消防" data-cat="1" onclick="toggleChip(this)">新竹市消防</span>
+          <span class="chip c1 on" data-kw="新竹消防局" data-cat="1" onclick="toggleChip(this)">新竹消防局</span>
+          <span class="chip c1" data-kw="竹市消防" data-cat="1" onclick="toggleChip(this)">竹市消防</span>
+          <span class="chip c1" data-kw="新竹消防隊" data-cat="1" onclick="toggleChip(this)">新竹消防隊</span>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-header">
+          <div class="cat-dot" style="background:#ba7517"></div>
+          <span class="cat-name">消防 / 災害新聞</span>
+          <span class="cat-desc">關鍵字比對</span>
+        </div>
+        <div class="chips-row">
+          <span class="chip c2 on" data-kw="新竹市火災" data-cat="2" onclick="toggleChip(this)">新竹市火災</span>
+          <span class="chip c2 on" data-kw="新竹市火警" data-cat="2" onclick="toggleChip(this)">新竹市火警</span>
+          <span class="chip c2 on" data-kw="新竹市爆炸" data-cat="2" onclick="toggleChip(this)">新竹市爆炸</span>
+          <span class="chip c2 on" data-kw="新竹市救援" data-cat="2" onclick="toggleChip(this)">新竹市救援</span>
+          <span class="chip c2" data-kw="新竹市地震" data-cat="2" onclick="toggleChip(this)">新竹市地震</span>
+          <span class="chip c2" data-kw="新竹市風災" data-cat="2" onclick="toggleChip(this)">新竹市風災</span>
+          <span class="chip c2" data-kw="新竹市颱風" data-cat="2" onclick="toggleChip(this)">新竹市颱風</span>
+          <span class="chip c2" data-kw="新竹市淹水" data-cat="2" onclick="toggleChip(this)">新竹市淹水</span>
+          <span class="chip c2" data-kw="新竹市119" data-cat="2" onclick="toggleChip(this)">新竹市119</span>
+          <span class="chip c2" data-kw="新竹市化學災害" data-cat="2" onclick="toggleChip(this)">新竹市化學災害</span>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-header">
+          <div class="cat-dot" style="background:#185fa5"></div>
+          <span class="cat-name">新竹市（廣泛）</span>
+          <span class="cat-desc">關鍵字比對篩選</span>
+        </div>
+        <div class="chips-row">
+          <span class="chip c3 on" data-kw="新竹市" data-cat="3" onclick="toggleChip(this)">新竹市</span>
+          <span class="chip c3" data-kw="新竹市政府" data-cat="3" onclick="toggleChip(this)">新竹市政府</span>
+          <span class="chip c3" data-kw="竹市" data-cat="3" onclick="toggleChip(this)">竹市</span>
+        </div>
+      </div>
+
+      <div class="inp-row">
+        <input class="inp" id="custom-kw" placeholder="自訂關鍵字（選填）" />
+        <button class="btn-main" id="btn-search" onclick="doSearch()">搜尋新聞</button>
+      </div>
+      <div class="info-note">※ 免費版使用 Google 新聞 RSS，搜尋結果為關鍵字比對，不含 AI 判斷</div>
+    </div>
+
+    <!-- 消防局新聞稿 -->
+    <div id="pane-official" style="display:none">
+      <div class="notice">專門搜尋新竹市消防局官方發出的新聞稿</div>
+      <div class="time-row">
+        <button class="time-btn active" onclick="setTime(this,1)">1 小時內</button>
+        <button class="time-btn" onclick="setTime(this,3)">3 小時內</button>
+        <button class="time-btn" onclick="setTime(this,6)">6 小時內</button>
+        <button class="time-btn" onclick="setTime(this,24)">24 小時內</button>
+      </div>
+      <div class="inp-row" style="margin-top:0.5rem;">
+        <input class="inp" id="official-extra" placeholder="額外關鍵字（選填）" />
+        <button class="btn-main" id="btn-official" onclick="doOfficialSearch()">搜尋新聞稿</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="err-box" class="err" style="display:none"></div>
+    <div class="loading" id="loading"><span class="spinner"></span>正在搜尋最新新聞，請稍候...</div>
+
+    <div id="results-wrap" style="display:none">
+      <div class="status-bar">
+        <span class="count-label" id="count-label"></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="openModal()">一鍵排版</button>
+          <button class="btn-sm" onclick="clearAll()">清除</button>
+        </div>
+      </div>
+      <div class="filter-row" id="filter-row" style="display:none">
+        <button class="filter-btn active" data-f="all" onclick="filterNews(this)">全部</button>
+        <button class="filter-btn" data-f="1" onclick="filterNews(this)" style="color:#a32d2d">● 消防局</button>
+        <button class="filter-btn" data-f="2" onclick="filterNews(this)" style="color:#854f0b">● 災害新聞</button>
+        <button class="filter-btn" data-f="3" onclick="filterNews(this)" style="color:#185fa5">● 新竹市</button>
+      </div>
+      <div id="news-list"></div>
+
+      <div class="fmt-section" id="fmt-wrap" style="display:none">
+        <div class="fmt-label">排版輸出</div>
+        <div class="fmt-box" id="fmt-box"></div>
+        <div class="copy-row">
+          <button class="btn-sm" onclick="copyFmt()">複製全部</button>
+          <button class="btn-sm" onclick="document.getElementById('fmt-wrap').style.display='none'">隱藏</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="empty" class="empty" style="display:none">未找到相關新聞，請嘗試其他關鍵字或擴大時間範圍</div>
+  </div>
+</div>
+
+<!-- 排版 Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="modal-title">一鍵排版</div>
+    <div class="modal-sub">選擇格式並填寫事件說明</div>
+    <div class="event-wrap">
+      <div class="event-label">事件說明（報告局長後面那段話）</div>
+      <input class="event-inp" id="event-desc" placeholder="例：新竹天公壇捐贈440萬元救災裝備 守護市民安全" />
+      <div class="event-label" style="margin-top:10px;">輿情性質</div>
+      <div class="sentiment-row">
+        <button class="sent-btn pos active" data-s="正面" onclick="setSent(this)">正面輿情</button>
+        <button class="sent-btn neu" data-s="中性" onclick="setSent(this)">中性輿情</button>
+        <button class="sent-btn neg" data-s="負面" onclick="setSent(this)">負面輿情</button>
+      </div>
+    </div>
+    <div class="layout-title">格式</div>
+    <div class="modal-opt sel" data-t="official" onclick="selLayout(this)">
+      <div class="modal-opt-title">局長報告格式</div>
+      <div class="modal-opt-preview">報告局長:<br>新竹市消防局於今(X日)...<br>經媒體露出報導正面輿情，共計N則:<br>1.標題(來源)<br>https://...</div>
+    </div>
+    <div class="modal-opt" data-t="brief" onclick="selLayout(this)">
+      <div class="modal-opt-title">簡訊快報</div>
+      <div class="modal-opt-preview">⚡ 消防新聞快報 HH:MM<br>1. 標題（來源）<br>共N則</div>
+    </div>
+    <div class="modal-opt" data-t="numbered" onclick="selLayout(this)">
+      <div class="modal-opt-title">編號列表</div>
+      <div class="modal-opt-preview">【新竹市消防局 新聞監測】<br>1. 標題<br>　 來源　時間<br>　 網址</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal()">取消</button>
+      <button class="btn-main" style="padding:8px 20px;" onclick="applyLayout()">套用</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let curTime = 1;
+let curTab = 'general';
+let curLayout = 'official';
+let curSentiment = '正面';
+let newsData = [];
+let curFilter = 'all';
+
+// Google News RSS 透過 allorigins proxy 取得（解決 CORS 問題）
+const RSS_PROXY = 'https://api.allorigins.win/get?url=';
+
+function switchTab(tab, el) {
+  curTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pane-general').style.display = tab === 'general' ? '' : 'none';
+  document.getElementById('pane-official').style.display = tab === 'official' ? '' : 'none';
+  clearAll();
+}
+
+function setTime(btn, h) {
+  curTime = h;
+  btn.closest('.time-row').querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleChip(el) { el.classList.toggle('on'); }
+
+function setSent(btn) {
+  document.querySelectorAll('.sent-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  curSentiment = btn.dataset.s;
+}
+
+function getSelectedByCategory() {
+  const result = { 1: [], 2: [], 3: [] };
+  document.querySelectorAll('.chip.on[data-cat]').forEach(c => {
+    result[c.dataset.cat].push(c.dataset.kw);
+  });
+  const custom = document.getElementById('custom-kw').value.trim();
+  if (custom) result[1].push(custom);
+  return result;
+}
+
+function setLoading(v) {
+  document.getElementById('loading').style.display = v ? 'block' : 'none';
+  ['btn-search','btn-official'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = v;
+  });
+}
+
+function showErr(msg) {
+  const el = document.getElementById('err-box');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideErr() { document.getElementById('err-box').style.display = 'none'; }
+
+function buildRssUrl(keyword) {
+  const q = encodeURIComponent(keyword);
+  // Google News RSS for Taiwan
+  return `https://news.google.com/rss/search?q=${q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+}
+
+function hoursAgo(h) {
+  return new Date(Date.now() - h * 3600 * 1000);
+}
+
+function parseRssDate(str) {
+  try { return new Date(str); } catch { return null; }
+}
+
+function formatRelTime(date) {
+  if (!date) return '';
+  const diff = (Date.now() - date.getTime()) / 60000;
+  if (diff < 60) return `${Math.round(diff)} 分鐘前`;
+  if (diff < 1440) return `${Math.round(diff/60)} 小時前`;
+  return `${Math.round(diff/1440)} 天前`;
+}
+
+async function fetchRss(keyword, cat, isOfficial) {
+  const rssUrl = buildRssUrl(keyword);
+  const proxyUrl = RSS_PROXY + encodeURIComponent(rssUrl);
+  const resp = await fetch(proxyUrl);
+  if (!resp.ok) throw new Error('RSS 抓取失敗');
+  const data = await resp.json();
+  const xml = data.contents;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'text/xml');
+  const items = doc.querySelectorAll('item');
+  const cutoff = hoursAgo(curTime);
+  const results = [];
+
+  items.forEach(item => {
+    const title = item.querySelector('title')?.textContent || '';
+    const link = item.querySelector('link')?.textContent || '';
+    const pubDate = item.querySelector('pubDate')?.textContent || '';
+    const sourceEl = item.querySelector('source');
+    const source = sourceEl?.textContent || '';
+    const desc = item.querySelector('description')?.textContent || '';
+
+    const pubDateObj = parseRssDate(pubDate);
+    if (pubDateObj && pubDateObj < cutoff) return;
+
+    // 清理 HTML tags from description
+    const snippet = desc.replace(/<[^>]+>/g, '').replace(/&lt;.*?&gt;/g, '').trim().slice(0, 80);
+
+    results.push({
+      title: title.replace(/\s*-\s*[^-]+$/, ''), // 移除 "- 媒體名稱" 後綴
+      url: link,
+      source: source || extractSource(title),
+      time: formatRelTime(pubDateObj),
+      pubDateObj,
+      snippet,
+      category: cat,
+      isRelatedToFireDept: cat !== 3 ? true : checkFireRelated(title + ' ' + snippet),
+      isOfficial: isOfficial || false
+    });
+  });
+
+  return results;
+}
+
+function extractSource(title) {
+  const m = title.match(/-\s*([^-]+)$/);
+  return m ? m[1].trim() : '媒體';
+}
+
+const FIRE_KEYWORDS = ['消防','火災','火警','救援','119','爆炸','颱風','風災','地震','淹水','災害','救護','搶救'];
+function checkFireRelated(text) {
+  return FIRE_KEYWORDS.some(kw => text.includes(kw));
+}
+
+function dedup(items) {
+  const seen = new Set();
+  return items.filter(n => {
+    const key = n.title.slice(0, 20);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+async function doSearch() {
+  const cats = getSelectedByCategory();
+  const allKws = [...cats[1], ...cats[2], ...cats[3]];
+  if (!allKws.length) { showErr('請至少選擇一個關鍵字'); return; }
+  hideErr();
+  setLoading(true);
+  document.getElementById('results-wrap').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+
+  try {
+    const promises = [];
+    cats[1].forEach(kw => promises.push(fetchRss(kw, 1, false)));
+    cats[2].forEach(kw => promises.push(fetchRss(kw, 2, false)));
+    cats[3].forEach(kw => promises.push(fetchRss(kw, 3, false)));
+
+    const results = await Promise.allSettled(promises);
+    let all = [];
+    results.forEach(r => { if (r.status === 'fulfilled') all = all.concat(r.value); });
+    all.sort((a,b) => (b.pubDateObj||0) - (a.pubDateObj||0));
+    newsData = dedup(all);
+    renderNews(newsData);
+  } catch (e) {
+    showErr('搜尋失敗：' + e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function doOfficialSearch() {
+  hideErr();
+  setLoading(true);
+  document.getElementById('results-wrap').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+
+  const extra = document.getElementById('official-extra').value.trim();
+  const kw = '新竹市消防局 新聞稿' + (extra ? ' ' + extra : '');
+
+  try {
+    const items = await fetchRss(kw, 1, true);
+    newsData = items;
+    renderNews(newsData);
+  } catch (e) {
+    showErr('搜尋失敗：' + e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+const catLabel = { 1: '消防局', 2: '災害新聞', 3: '新竹市' };
+const catTagClass = { 1: 'tag-cat1', 2: 'tag-cat2', 3: 'tag-cat3' };
+
+function renderNews(items, filter) {
+  const list = document.getElementById('news-list');
+  const label = document.getElementById('count-label');
+  const filterRow = document.getElementById('filter-row');
+  list.innerHTML = '';
+
+  const f = filter || curFilter;
+  let shown = items;
+  if (f !== 'all') shown = items.filter(n => String(n.category) === String(f));
+
+  if (!items.length) {
+    document.getElementById('empty').style.display = 'block';
+    return;
+  }
+
+  const timeLabel = {1:'1小時',3:'3小時',6:'6小時',24:'24小時'}[curTime];
+  label.textContent = `共 ${shown.length} 則（總計 ${items.length} 則）· ${timeLabel}內`;
+  filterRow.style.display = 'flex';
+
+  let num = 1;
+  shown.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'news-card' + (n.category == 3 && n.isRelatedToFireDept ? ' related' : '');
+    card.innerHTML = `
+      <div class="news-title-row">
+        <span class="news-num">${num++}</span>
+        <div class="news-title"><a href="${n.url||'#'}" target="_blank" rel="noopener">${n.title||'（無標題）'}</a></div>
+      </div>
+      <div class="news-meta">
+        <span class="tag ${catTagClass[n.category]||''}">${catLabel[n.category]||''}</span>
+        <span class="tag tag-src">${n.source||''}</span>
+        ${n.isOfficial ? '<span class="tag tag-official">官方</span>' : ''}
+        <span class="tag-time">${n.time||''}</span>
+      </div>
+      ${n.snippet ? `<div class="news-snippet">${n.snippet}</div>` : ''}
+    `;
+    list.appendChild(card);
+  });
+
+  document.getElementById('results-wrap').style.display = 'block';
+  document.getElementById('fmt-wrap').style.display = 'none';
+}
+
+function filterNews(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  curFilter = btn.dataset.f;
+  renderNews(newsData, curFilter);
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function selLayout(el) {
+  document.querySelectorAll('.modal-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  curLayout = el.dataset.t;
+}
+
+function getDisplayData() {
+  if (curFilter === 'all') return newsData;
+  return newsData.filter(n => String(n.category) === curFilter);
+}
+
+function applyLayout() {
+  closeModal();
+  if (!newsData.length) return;
+  const data = getDisplayData();
+  const now = new Date();
+  const day = now.getDate();
+  const timeStr = now.toLocaleString('zh-TW', { hour12: false });
+  const timeLabel = {1:'1小時',3:'3小時',6:'6小時',24:'24小時'}[curTime];
+  const eventDesc = document.getElementById('event-desc').value.trim() || '（請填入事件說明）';
+  let out = '';
+
+  if (curLayout === 'official') {
+    out = `報告局長:\n`;
+    out += `新竹市消防局於今(${day}日)${eventDesc}，`;
+    out += `經媒體露出報導${curSentiment}輿情，網路即時共計${data.length}則:\n`;
+    data.forEach((n, i) => {
+      out += `${i+1}.${n.title}(${n.source||'媒體'})\n${n.url||''}\n`;
+    });
+  } else if (curLayout === 'brief') {
+    const t = now.toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    out = `⚡ 消防新聞快報 ${t}（${timeLabel}內）\n\n`;
+    data.forEach((n,i) => { out += `${i+1}. ${n.title}（${n.source||''}）\n`; });
+    out += `\n共 ${data.length} 則`;
+  } else {
+    out = `【新竹市消防局 新聞監測】\n時間：${timeStr}（${timeLabel}內）\n${'─'.repeat(28)}\n`;
+    data.forEach((n,i) => {
+      out += `\n${i+1}. ${n.title}\n   來源：${n.source||''}　${n.time||''}\n   ${n.url||''}\n`;
+    });
+    out += `\n${'─'.repeat(28)}\n共 ${data.length} 則`;
+  }
+
+  document.getElementById('fmt-box').textContent = out;
+  document.getElementById('fmt-wrap').style.display = 'block';
+  document.getElementById('fmt-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copyFmt() {
+  const btn = event.target;
+  navigator.clipboard.writeText(document.getElementById('fmt-box').textContent).then(() => {
+    btn.textContent = '✓ 已複製！';
+    setTimeout(() => btn.textContent = '複製全部', 1800);
+  });
+}
+
+function clearAll() {
+  newsData = [];
+  curFilter = 'all';
+  document.getElementById('results-wrap').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('fmt-wrap').style.display = 'none';
+  hideErr();
+}
+</script>
+</body>
+</html>
